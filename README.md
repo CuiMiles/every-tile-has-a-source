@@ -1,54 +1,52 @@
-# 每块砖都有出处
+# Every tile has a source
 
-[An analytic theory of creativity in convolutional diffusion models](https://arxiv.org/abs/2412.20292)（Mason Kamb、Surya Ganguli，ICML 2025）的**非官方**项目页。这是课程作业，与论文作者无关。
+An **unofficial** project page for [An analytic theory of creativity in convolutional diffusion models](https://arxiv.org/abs/2412.20292) by Mason Kamb and Surya Ganguli (ICML 2025). Made as coursework, not affiliated with the authors.
 
-**在线访问：<https://cuimiles.github.io/every-tile-has-a-source/>**
+**Live page: <https://cuimiles.github.io/every-tile-has-a-source/>**
 
-![公式拼出的靴子](site/media/boot.jpg)
+![A boot set by the paper's formula, one tile per pixel](site/media/boot.jpg)
 
-An unofficial, interactive companion page made as coursework. Not affiliated with the authors.
+## What is on the page
 
-## 页面里有什么
+- **The workshop** runs the paper's three score machines (IS, LS, ELS) live in the browser. Draw your own training images, then trace every pixel of the result to its source.
+- **Look up the sources** steps through 20-step sampling runs on the full Fashion-MNIST and CIFAR-10, with the formula next to a trained network.
+- **An independent reproduction** covers eight released models with 100 noise seeds each.
+- **Extra experiments** that are not in the paper are in the section "Beyond the paper".
 
-- **作坊**：在浏览器里实时运行论文的 IS、LS、ELS 三种得分机。训练图可以自己画，成品的每个像素都能查出处。
-- **出处查询**：完整 Fashion-MNIST、CIFAR-10 上的 20 步采样轨迹，公式与训练好的网络逐步对照。
-- **独立复现**：8 个官方发布的模型，每个 100 份噪声。
-- **论文之外的实验**：见页面“论文之外”一节。
+## Run it locally
 
-## 本地运行
-
-没有构建步骤，也没有第三方依赖：
+There is no build step and no third-party dependency:
 
 ```bash
 python3 -m http.server 8000 -d site
 ```
 
-然后打开 <http://localhost:8000>。
+Then open <http://localhost:8000>.
 
-## 目录
+## Layout
 
-| 路径 | 内容 |
+| Path | Contents |
 |---|---|
-| `site/js/els-core.js` | 浏览器里的解析得分机 |
-| `site/js/hero.js` | 开场的 WebGL2 场景 |
-| `site/js/lab.js`、`site/js/trace.js`、`site/js/duel.js` | 作坊、出处查询、对比图 |
-| `site/js/findings.js`、`site/js/findings-text.js` | 补充实验的图表与说明 |
-| `site/data/samples` | 逐步采样轨迹与训练图图集 |
-| `site/data/web/stats.json` | 页面用到的全部统计数字 |
-| `experiments/` | 复现代码：GPU 引擎、与官方代码的比对、全部实验 |
+| `site/js/els-core.js` | The analytic score machines, in the browser |
+| `site/js/hero.js` | The WebGL2 opening scene |
+| `site/js/lab.js`, `site/js/trace.js`, `site/js/duel.js` | Workshop, source lookup, comparison plot |
+| `site/js/findings.js`, `site/js/findings-text.js` | Charts and text of the extra experiments |
+| `site/data/samples` | Step-by-step sampling runs and atlases of training images |
+| `site/data/web/stats.json` | Every statistic the page uses |
+| `experiments/` | Reproduction code: GPU engine, checks against the official code, all experiments |
 
-## 重跑实验
+## Rerun the experiments
 
-需要一张 NVIDIA 显卡，以及 PyTorch、CuPy、Pillow。把[官方代码](https://github.com/Kambm/convolutional_diffusion)放到 `$ELS_HOME/repo`，数据集放到 `$ELS_HOME/data`，然后：
+You need an NVIDIA GPU with PyTorch, CuPy and Pillow. Put the [official code](https://github.com/Kambm/convolutional_diffusion) in `$ELS_HOME/repo` and the datasets in `$ELS_HOME/data`, then:
 
 ```bash
 cd experiments && mkdir -p $ELS_HOME/out
-python check_engine.py                      # 与官方模块逐项比对
-python run_main.py 100 fashion_resnet       # 主实验，100 份噪声
-python run_extra.py locality:fashion_resnet # 补充实验
+python check_engine.py fashion cifar10      # compare with the official modules
+python run_main.py 100 fashion_resnet       # main experiment, 100 seeds
+python run_extra.py locality:fashion_resnet # extra experiments
 python export_stats.py && python export_sweeps.py
 ```
 
-## 许可与致谢
+## Licences and credits
 
-论文与[官方代码](https://github.com/Kambm/convolutional_diffusion)（MIT）归原作者所有，复现使用了其中发布的权重和尺度文件。数据集为 MNIST、Fashion-MNIST、CIFAR-10。字体为站酷小薇、Marcellus、Alegreya Sans、思源黑体（均为 SIL OFL）。
+The paper and the [official code](https://github.com/Kambm/convolutional_diffusion) (MIT) belong to their authors; the reproduction uses the weights and scale files released there. Datasets: MNIST, Fashion-MNIST, CIFAR-10. Fonts: Marcellus and Alegreya Sans, both under the SIL OFL.

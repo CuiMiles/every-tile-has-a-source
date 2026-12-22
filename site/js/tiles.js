@@ -1,7 +1,5 @@
 // 2D drawing of small images as set tiles.
 import { LUT } from './palette.js';
-export const lang = () => document.documentElement.lang === 'en' ? 1 : 0;
-export const L = (zh, en) => lang() ? en : zh;
 export const SERIES = ['#c98a1e', '#2f9db8', '#cf5277', '#8f7be0'];
 
 /** Draw bytes (S*S*c) into a canvas. opts: gap (tile joints), box {r,c,k}, mark {r,c}, tint(i) -> css colour or null, dim(i) -> 0..1 */

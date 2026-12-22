@@ -1,19 +1,16 @@
-@font-face{font-family:"XiaoWei";src:url(../fonts/xiaowei.woff) format("woff");font-display:swap}
 @font-face{font-family:"Marcellus";src:url(../fonts/marcellus.woff) format("woff");font-display:swap}
 @font-face{font-family:"Alegreya Sans";src:url(../fonts/alegreyasans.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"Alegreya Sans";src:url(../fonts/alegreyasans-bold.woff) format("woff");font-weight:700;font-display:swap}
-@font-face{font-family:"Noto SC";src:url(../fonts/notosanssc.woff) format("woff");font-weight:300 700;font-display:swap}
 :root{
   --night:#0a1238;--lapis:#101c50;--lapis-2:#1b2c6e;--line:#33458c;--blue:#23539a;
   --gold:#dda23a;--leaf:#ffedbd;--plaster:#e8ebf2;--plaster-2:#d9dee9;--ink:#141c42;--ink-2:#4a5479;--mist:#b9c4e6;
   --s1:#c98a1e;--s2:#2f9db8;--s3:#cf5277;--s4:#8f7be0;
-  --display:"Marcellus","XiaoWei",serif;--text:"Alegreya Sans","Noto SC",system-ui,sans-serif;--gut:clamp(1.25rem,5vw,5rem)
+  --display:"Marcellus",serif;--text:"Alegreya Sans",system-ui,sans-serif;--gut:clamp(1.25rem,5vw,5rem)
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--plaster);color:var(--ink);font:400 1.125rem/1.75 var(--text);font-variant-numeric:lining-nums;overflow-x:clip}
-html[lang=zh] [lang=en],html[lang=en] [lang=zh]:not(html){display:none}
-h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;margin:0;text-wrap:balance;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--plaster);color:var(--ink);font:400 1.1875rem/1.6 var(--text);font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.2;margin:0;text-wrap:balance;overflow-wrap:break-word}
 h2{font-size:clamp(2rem,4.2vw,3.35rem)}h3{font-size:clamp(1.35rem,2.1vw,1.75rem);line-height:1.35}
 p{margin:0 0 1.1em;max-width:36em;text-wrap:pretty}
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.22em}

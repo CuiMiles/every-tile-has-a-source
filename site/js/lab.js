@@ -1,6 +1,6 @@
 // The workshop: draw training images, run a score machine live, ask any tile where it came from.
 import { gaussian, beta } from './els-core.js';
-import { paint, hit, corr, el, L, SERIES } from './tiles.js';
+import { paint, hit, corr, el, SERIES } from './tiles.js';
 import { loadSample } from './data.js';
 const S = 32, N = S * S, NAMES = 'ABCD';
 const toByte = f => Uint8Array.from(f, v => Math.max(0, Math.min(255, Math.round((v + 1) * 127.5))));
@@ -25,13 +25,13 @@ export function initLab(root) {
   function buildSlots() {
     slots.replaceChildren(...train.map((_, n) => {
       const cv = el('canvas', { width: 320, height: 320 }), key = el('i', { className: 'key' }); key.style.setProperty('--c', SERIES[n]);
-      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', L(`训练图 ${NAMES[n]}，可以在上面画`, `Training image ${NAMES[n]}, draw on it`));
+      cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `Training image ${NAMES[n]}, draw on it`);
       let ink = 0;
       const dab = e => { const i = hit(cv, e); if (i < 0) return; for (let d = 0; d < N; d++) { const q = Math.hypot(d % S - i % S, (d / S | 0) - (i / S | 0)); if (q < 2.1) train[n][d] = ink; } drawSlots(); };
       cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); const i = hit(cv, e); ink = i >= 0 && train[n][i] > 0 ? -1 : 1; sel = -1; dab(e); };
       cv.onpointermove = e => e.buttons && dab(e); cv.onpointerup = () => go();
-      const clear = el('button', { textContent: L('清空', 'Clear'), onclick: () => { train[n].fill(-1); sel = -1; go(); } });
-      return el('div', { className: 'slot' }, cv, el('span', {}, el('i', {}, key, L('训练图 ', 'Image ') + NAMES[n]), clear));
+      const clear = el('button', { textContent: 'Clear', onclick: () => { train[n].fill(-1); sel = -1; go(); } });
+      return el('div', { className: 'slot' }, cv, el('span', {}, el('i', {}, key, 'Image ' + NAMES[n]), clear));
     })); drawSlots();
   }
   function drawOut() {
@@ -41,9 +41,9 @@ export function initLab(root) {
   }
   function describe() {
     const f = frames[shown]; if (!f) return; const c = train.map(() => 0); f.prov.forEach(v => c[v / N | 0]++);
-    const best = train.map((t, n) => [corr(f.x, t), n]).sort((a, b) => b[0] - a[0])[0], done = shown === 19, parts = c.map((v, n) => v ? `${NAMES[n]} ${v}` : null).filter(Boolean).join(L('，', ', '));
-    info.innerHTML = L(`<b>第 ${shown + 1} / 20 步</b>，窗口 ${mode === 'IS' ? '整张图' : f.P + '×' + f.P}。1024 块砖的首选出处：${parts}。`, `<b>Step ${shown + 1} of 20</b>, window ${mode === 'IS' ? 'whole image' : f.P + '×' + f.P}. Preferred sources of the 1,024 tiles: ${parts}.`) +
-      (done && Number.isFinite(best[0]) && best[0] ? L(`成品和训练图 ${NAMES[best[1]]} 最像，相关系数 ${best[0].toFixed(2)}${best[0] > .995 ? '，也就是原样照抄。' : '。'}`, ` The result is closest to image ${NAMES[best[1]]}, correlation ${best[0].toFixed(2)}${best[0] > .995 ? ': a verbatim copy.' : '.'}`) : '');
+    const best = train.map((t, n) => [corr(f.x, t), n]).sort((a, b) => b[0] - a[0])[0], done = shown === 19, parts = c.map((v, n) => v ? `${NAMES[n]} ${v}` : null).filter(Boolean).join(', ');
+    info.innerHTML = `<b>Step ${shown + 1} of 20</b>, window ${mode === 'IS' ? 'whole image' : f.P + '×' + f.P}. Preferred sources of the 1,024 tiles: ${parts}.` +
+      (done && Number.isFinite(best[0]) && best[0] ? ` The result is closest to image ${NAMES[best[1]]}, correlation ${best[0].toFixed(2)}${best[0] > .995 ? ': a verbatim copy.' : '.'}` : '');
   }
   /** Posterior over patches for the selected tile, identical patches merged. */
   function tally() {
@@ -60,7 +60,7 @@ export function initLab(root) {
       }
     });
     const list = [...m.values()].map(o => ({ ...o, w: o.lw.reduce((s, v) => s + Math.exp(v - best), 0) })), W = list.reduce((s, o) => s + o.w, 0); list.sort((p, q) => q.w - p.w);
-    votes.append(...list.slice(0, 5).map(o => { const k = Math.round(Math.sqrt(o.patch.length)), cv = el('canvas', { width: 48, height: 48 }), bar = el('b'), pc = o.w / W * 100, id = NAMES[o.id / N | 0]; bar.style.width = pc + '%'; requestAnimationFrame(() => paint(cv, Uint8Array.from(o.patch), k, 1, {})); return el('li', {}, cv, el('div', {}, L(`图 ${id}${o.n > 1 ? `，${o.n} 处一样的小块` : ''}：${pc < .1 ? '<0.1' : pc.toFixed(1)}%`, `Image ${id}${o.n > 1 ? `, ${o.n} identical patches` : ''}: ${pc < .1 ? '<0.1' : pc.toFixed(1)}%`), bar)); }));
+    votes.append(...list.slice(0, 5).map(o => { const k = Math.round(Math.sqrt(o.patch.length)), cv = el('canvas', { width: 48, height: 48 }), bar = el('b'), pc = o.w / W * 100, id = NAMES[o.id / N | 0]; bar.style.width = pc + '%'; requestAnimationFrame(() => paint(cv, Uint8Array.from(o.patch), k, 1, {})); return el('li', {}, cv, el('div', {}, `Image ${id}${o.n > 1 ? `, ${o.n} identical patches` : ''}: ${pc < .1 ? '<0.1' : pc.toFixed(1)}%`, bar)); }));
   }
   const refresh = () => { drawOut(); drawSlots(); describe(); tally(); };
   function go() {
@@ -79,6 +79,5 @@ export function initLab(root) {
   $('#lab-step').oninput = e => { if (frames.length === 20) { shown = +e.target.value; refresh(); } };
   out.onpointermove = out.onpointerdown = e => { const i = hit(out, e); if (i >= 0 && i !== sel && frames.length === 20) { sel = i; refresh(); } };
   new ResizeObserver(() => { drawOut(); drawSlots(); }).observe(out);
-  document.addEventListener('langchange', () => { buildSlots(); refresh(); });
   preset('shapes');
 }

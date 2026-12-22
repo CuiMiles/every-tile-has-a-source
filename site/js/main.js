@@ -4,11 +4,8 @@ import { initLab } from './lab.js';
 import { initTrace } from './trace.js';
 import { initDuel } from './duel.js';
 import { initFindings } from './findings.js';
-import { L } from './tiles.js';
 const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-$('#lang').onclick = () => { const en = document.documentElement.lang === 'zh'; document.documentElement.lang = en ? 'en' : 'zh'; $('#lang').textContent = en ? '中文' : 'English'; document.dispatchEvent(new Event('langchange')); };
-if (new URLSearchParams(location.search).get('lang') === 'en') $('#lang').click();
 
 async function opening() {
   const id = 'fashion_resnet_42', hero = new Hero($('#gl'), await loadSample(id), await loadAtlas(id)), box = $('#hero');
@@ -18,7 +15,7 @@ async function opening() {
   addEventListener('pointermove', e => { hero.pointer = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; }, { passive: true });
   $('#replay').onclick = () => { t0 = null; scrollTo({ top: 0, behavior: 'smooth' }); };
   new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { last = 0; requestAnimationFrame(tick); } }).observe(box);
-  const label = () => { const k = Math.min(20, Math.floor(hero.step)), s = hero.sample.steps[Math.min(19, k)]; $('#clock-t').textContent = k >= 20 ? L('20 步完成', 'Finished in 20 steps') : L(`第 ${k + 1} / 20 步，窗口 ${s.k}×${s.k}`, `Step ${k + 1} of 20, window ${s.k}×${s.k}`); };
+  const label = () => { const k = Math.min(20, Math.floor(hero.step)), s = hero.sample.steps[Math.min(19, k)]; $('#clock-t').textContent = k >= 20 ? 'Finished in 20 steps' : `Step ${k + 1} of 20, window ${s.k}×${s.k}`; };
   function tick(ms) {
     if (!visible) return; const now = ms / 1000; t0 ??= now + .9;
     const p = Math.max(0, Math.min(1, scrollY / (box.offsetHeight - innerHeight))), u = Math.max(0, Math.min(1, (now - t0) / DUR));

@@ -1,5 +1,5 @@
 // Small SVG charts: hairline grid, 2px lines, hover read-out, table view.
-import { el, L } from './tiles.js';
+import { el } from './tiles.js';
 const NS = 'http://www.w3.org/2000/svg';
 const s = (t, a, ...k) => { const e = document.createElementNS(NS, t); for (const i in a) e.setAttribute(i, a[i]); e.append(...k); return e; };
 // draw at the container's real width so labels keep their size on phones
@@ -27,7 +27,7 @@ export function line(box, { x, series, yDomain, yTicks, xTitle, yTitle, xEvery =
   box.replaceChildren(...(series.length > 1 ? [legend(series)] : []), g, table([xTitle, ...series.map(q => q.name)], x.map((v, i) => [v, ...series.map(q => q.y[i].toFixed(digits))])));
 }
 export const legend = ss => el('div', { className: 'legend' }, ...ss.map(q => { const i = el('i'); i.style.setProperty('--c', q.color); return el('span', {}, i, q.name); }));
-export const table = (head, rows) => el('details', {}, el('summary', { textContent: L('查看数据表', 'View as table') }), el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map(t => el('th', { textContent: t })))), el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(v => el('td', { className: 'num', textContent: fmt(v) }))))))));
+export const table = (head, rows) => el('details', {}, el('summary', { textContent: 'View as table' }), el('div', { className: 'scroll' }, el('table', {}, el('thead', {}, el('tr', {}, ...head.map(t => el('th', { textContent: t })))), el('tbody', {}, ...rows.map(r => el('tr', {}, ...r.map(v => el('td', { className: 'num', textContent: fmt(v) }))))))));
 
 /** Dots; calls pick(i) on click/keyboard and on hover. */
 export function scatter(box, { xs, ys, color, xTitle, yTitle, domain, ticks, label, pick }) {
