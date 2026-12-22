@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><base href="/site/"><link rel="stylesheet" href="css/style.css">
+<style>html,body{margin:0;width:1280px;height:720px;overflow:hidden;background:#0a1238;color:#fff}canvas{image-rendering:pixelated}#gl{position:absolute;inset:0;width:1280px;height:720px}
+.cap{position:absolute;left:64px;bottom:64px;width:520px;opacity:0}.cap h2{font-size:52px;color:#ffedbd;line-height:1.2}.cap p{font-size:23px;line-height:1.6;color:#dfe6fb;margin:14px 0 0}.box{background:rgba(10,18,56,.88);padding:26px 32px;width:auto;max-width:620px}
+#act3{position:absolute;inset:0;background:#0a1238;opacity:0;padding:46px 64px}#act3 h2{font-size:42px;color:#ffedbd}#act3 .sub{font-size:21px;color:#b9c4e6;margin:8px 0 22px;max-width:none}
+.g{display:grid;grid-template-columns:110px repeat(5,184px);gap:16px 18px;align-items:center;font-size:22px}.g canvas{width:184px;height:184px}.g b{display:block;text-align:center;font-size:21px}</style>
+<canvas id="gl"></canvas>
+<div class="cap" id="c1"><h2>从一份噪声开始</h2><p>按论文的公式去噪 20 步，没有神经网络。<br><span id="st" class="num"></span></p></div>
+<div class="cap box" id="c2"><h2>把它拆开</h2><p>1024 块砖飞回各自的出处。</p></div>
+<div class="cap box" id="c3"><h2>841 张训练图，各出几块</h2><p>没有一张训练图和它长得一样。</p></div>
+<div id="act3"><h2>同一份噪声，公式和网络各画各的</h2><p class="sub" id="sub"></p><div class="g" id="g"></div></div>
+<script type="module">
+window.__capture = true;
+import { Hero } from '/site/js/hero.js'; import { loadSample, loadAtlas } from '/site/js/data.js'; import { paint } from '/site/js/tiles.js';
+const $ = q => document.querySelector(q), cl = v => Math.max(0, Math.min(1, v)), fade = (t, a, b, d = .5) => cl((t - a) / d) * cl((b - t) / d);
+const id = 'fashion_resnet_42', hero = new Hero($('#gl'), await loadSample(id), await loadAtlas(id)); hero.fill = .8;
+const S = await Promise.all(['fashion_resnet_60', 'cifar_resnet_44', 'fashion_resnet_49', 'cifar_resnet_39', 'fashion_resnet_24'].map(loadSample)), g = $('#g'), cv = [[], []], rs = [];
+['公式', '网络'].forEach((n, r) => { g.append(Object.assign(document.createElement('div'), { textContent: n })); S.forEach(() => { const c = document.createElement('canvas'); c.width = c.height = 184; g.append(c); cv[r].push(c); }); });
+g.append(document.createElement('div')); S.forEach(s => { const b = document.createElement('b'); b.textContent = 'r = ' + s.r_net20.toFixed(2); g.append(b); rs.push(b); });
+await document.fonts.load('40px XiaoWei', '从'); await document.fonts.load('20px "Noto SC"', '按'); await document.fonts.ready;
+window.at = t => {
+  if (t < 23.5) { hero.step = 20 * cl((t - 1) / 11); hero.explode = cl((t - 13.5) / 6); hero.shift = [.4 * (1 - cl((t - 13.5) / 2)), 0]; hero.pointer = [Math.sin(t * .5) * .6, Math.cos(t * .37) * .5]; hero.lp = [...hero.pointer]; hero.draw(t); }
+  $('#c1').style.opacity = fade(t, .2, 13.4); $('#c2').style.opacity = fade(t, 14, 18.2); $('#c3').style.opacity = fade(t, 18.8, 23.4);
+  const k = Math.min(19, Math.floor(20 * cl((t - 1) / 11))); $('#st').textContent = `第 ${k + 1} / 20 步，窗口 ${hero.sample.steps[k].k}×${hero.sample.steps[k].k}`;
+  $('#act3').style.opacity = cl((t - 23.2) / .6); if (t > 23) { const j = Math.min(19, Math.floor(20 * cl((t - 24.2) / 8))); S.forEach((s, i) => { paint(cv[0][i], s.steps[j].x0, 32, s.channels, { gap: true }); paint(cv[1][i], s.steps[j].net, 32, s.channels, { gap: true }); rs[i].style.opacity = cl((t - 32.6) / .5); }); $('#sub').textContent = `两者互不通气。第 ${j + 1} / 20 步对成品的预测`; }
+};
+at(0); window.ready = 1;
+</script></html>

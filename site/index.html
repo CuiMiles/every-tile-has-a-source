@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每块砖都有出处：卷积扩散模型创造力的解析理论</title>
+<meta name="description" content="Kamb 与 Ganguli（ICML 2025）论文的非官方项目页：在浏览器里运行论文的公式，查看每个像素来自哪张训练图，以及独立复现结果。">
+<meta property="og:url" content="https://cuimiles.github.io/every-tile-has-a-source/">
+<meta property="og:title" content="每块砖都有出处">
+<meta property="og:description" content="An unofficial, interactive companion to Kamb & Ganguli, ICML 2025.">
+<meta property="og:image" content="https://cuimiles.github.io/every-tile-has-a-source/media/poster.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path fill='%230a1238' d='M0 0h9v9H0z'/><path fill='%23dda23a' d='M1 1h3v3H1zM5 5h3v3H5z'/><path fill='%2323539a' d='M5 1h3v3H5zM1 5h3v3H1z'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header id="hero">
+  <div id="stage">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <div class="bar">
+      <span><span lang="zh">非官方项目页，课程作业，与论文作者无关</span><span lang="en">Unofficial page, made as coursework, not affiliated with the authors</span></span>
+      <button id="lang" type="button">English</button>
+    </div>
+    <div class="title" id="title">
+      <h1><span lang="zh">每块砖<br>都有出处</span><span lang="en">Every tile has a source</span></h1>
+      <p><span class="paper">An analytic theory of creativity in convolutional diffusion models</span><br>Mason Kamb, Surya Ganguli. ICML 2025</p>
+      <p><span lang="zh">扩散模型凭什么画出没见过的图？这篇论文给出一个不用训练的公式：把训练图切成小块，重新拼。</span><span lang="en">How does a diffusion model draw something it has never seen? This paper answers with a formula that needs no training: cut the training images into patches and set them anew.</span></p>
+      <nav class="links">
+        <a href="https://arxiv.org/abs/2412.20292"><span lang="zh">读论文</span><span lang="en">Read the paper</span></a>
+        <a href="https://proceedings.mlr.press/v267/kamb25a.html">PMLR</a>
+        <a href="https://github.com/Kambm/convolutional_diffusion"><span lang="zh">官方代码</span><span lang="en">Official code</span></a>
+        <a href="#workshop"><span lang="zh">亲手拼一张</span><span lang="en">Make your own</span></a>
+      </nav>
+    </div>
+    <div class="clock" id="clock"><div id="clock-t" class="num"></div><button id="replay" type="button"><span lang="zh">从噪声重放</span><span lang="en">Replay from noise</span></button></div>
+    <div class="say" id="say1"><h2><span lang="zh">拆开这只靴子</span><span lang="en">Take the boot apart</span></h2><p><span lang="zh">它由 1024 块砖拼成。现在每块砖正飞回自己的出处。</span><span lang="en">It is made of 1,024 tiles. Each one is flying back to where it came from.</span></p></div>
+    <div class="say" id="say2"><h2><span lang="zh">841 张训练图，<wbr>各出几块</span><span lang="en">841 training images gave a few tiles each</span></h2><p><span lang="zh">这面墙上是最后一步用到的全部训练图，亮点是被取走的那一块。没有哪张训练图长得和成品一样：最像的那张，相关系数也只有 0.81。</span><span lang="en">The vault shows every training image used in the final step; the bright spots are the tiles that were taken. None of them is the boot itself: the closest one correlates at only 0.81.</span></p></div>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap lede">
+    <h2><span lang="zh">学得越完美，<wbr>越只会背书</span><span lang="en">A perfect student can only recite</span></h2>
+    <div>
+      <p><span lang="zh">扩散模型的训练目标有标准答案。在有限的训练集上，这个答案可以直接写出来，而照着它去噪，终点一定是某一张训练图。也就是说，把目标学到满分的模型只会背诵。</span><span lang="en">The training objective of a diffusion model has an exact solution. On a finite training set you can write it down, and denoising with it always ends on one of the training images. A model that scored full marks would only recite.</span></p>
+      <p><span lang="zh">真实模型会画新图，说明它们没有学到满分。Kamb 和 Ganguli 认为，卷积网络有两处“学不到”：一次只看得见一小块邻域，而且不知道自己站在图的哪个位置。把这两条限制写进目标，重新求最优解，得到的公式能逐张猜出真实网络会画什么。</span><span lang="en">Real models draw new images, so they must be falling short somewhere. Kamb and Ganguli point to two things a convolutional network cannot do: see beyond a small neighbourhood, and know where in the image it stands. Put both limits into the objective, solve it again, and the resulting formula predicts what trained networks draw, image by image.</span></p>
+    </div>
+  </div>
+  <div class="wrap exhibit">
+    <figure><video src="media/tour.mp4" poster="media/poster.jpg" controls playsinline preload="none"></video>
+    <figcaption style="margin-top:.8rem"><span lang="zh">35 秒看完整个过程：公式从噪声拼出一只靴子，拆回 841 个出处，再和训练好的网络对照。画面由本页的场景逐帧渲染，数据全部来自实际采样。</span><span lang="en">The whole story in 35 seconds: the formula sets a boot out of noise, the boot returns to its 841 sources, and the results are compared with trained networks. Rendered frame by frame from this page’s scene, using real sampling data throughout. Captions are in Chinese.</span></figcaption></figure>
+  </div>
+</section>
+
+<section class="night" id="workshop">
+  <div class="wrap">
+    <div class="lede">
+      <h2><span lang="zh">作坊：<wbr>亲手拼一张</span><span lang="en">The workshop</span></h2>
+      <p><span lang="zh">左边是全部训练集，只有这几张，可以直接在上面画。右边从纯噪声开始去噪，用的就是论文的公式，在你的浏览器里现算，没有神经网络。指向成品的任意一块砖，看它抄自哪里。</span><span lang="en">On the left is the entire training set, and you can draw on it. On the right, pure noise is denoised with the paper’s formula, computed live in your browser with no neural network. Point at any tile of the result to see what it copied.</span></p>
+    </div>
+    <div class="row exhibit">
+      <div class="seg" role="group" aria-label="machine">
+        <button type="button" data-mode="IS" aria-pressed="false"><span lang="zh">什么都看得见</span><span lang="en">Sees everything</span></button>
+        <button type="button" data-mode="LS" aria-pressed="false"><span lang="zh">只看局部</span><span lang="en">Sees locally</span></button>
+        <button type="button" data-mode="ELS" aria-pressed="true"><span lang="zh">只看局部，且不知位置</span><span lang="en">Locally, without position</span></button>
+      </div>
+      <button class="btn go" id="again" type="button"><span lang="zh">换一份噪声</span><span lang="en">New noise</span></button>
+      <button class="btn" id="by-source" type="button" aria-pressed="false"><span lang="zh">按出处上色</span><span lang="en">Colour by source</span></button>
+    </div>
+    <div class="lab" style="margin-top:1.6rem">
+      <div>
+        <div class="slots" id="slots"></div>
+        <div class="row">
+          <button class="btn" type="button" data-preset="shapes"><span lang="zh">几何</span><span lang="en">Shapes</span></button>
+          <button class="btn" type="button" data-preset="bw"><span lang="zh">一黑一白</span><span lang="en">Black and white</span></button>
+          <button class="btn" type="button" data-preset="real"><span lang="zh">真实训练图</span><span lang="en">Real images</span></button>
+        </div>
+      </div>
+      <div>
+        <canvas id="lab-out" class="big" width="640" height="640" role="img" aria-label="output"></canvas>
+        <input id="lab-step" type="range" min="0" max="19" value="0" aria-label="step">
+        <p class="hint" id="lab-info" aria-live="polite"></p>
+      </div>
+      <div class="read">
+        <div data-say="IS" hidden><h3><span lang="zh">理想得分机（IS）</span><span lang="en">Ideal score machine (IS)</span></h3><p><span lang="zh">每块砖都看得见整张图，于是所有砖一起认定同一张训练图。换多少份噪声，出来的都是原图。</span><span lang="en">Every tile sees the whole image, so all of them settle on the same training image. However often you change the noise, you get an original back.</span></p></div>
+        <div data-say="LS" hidden><h3><span lang="zh">局部得分机（LS）</span><span lang="en">Local score machine (LS)</span></h3><p><span lang="zh">每块砖只看周围一小片，远处的砖可以各认各的图，但只能抄训练图上相同位置的那块。</span><span lang="en">Each tile sees only its surroundings, so distant tiles may follow different images, but each can only copy from its own position.</span></p></div>
+        <div data-say="ELS"><h3><span lang="zh">等变局部得分机（ELS）</span><span lang="en">Equivariant local machine (ELS)</span></h3><p><span lang="zh">再拿走位置信息，一块砖可以抄任何训练图任何位置的小块。组合数随面积指数增长，这就是论文所说的创造力。</span><span lang="en">Take position away too, and a tile may copy any patch from anywhere in any image. The combinations grow exponentially with area. That is what the paper means by creativity.</span></p></div>
+        <label style="margin-top:1rem"><span lang="zh">起始窗口</span><span lang="en">Starting window</span> <b id="patch-v" class="num"></b><input id="patch" type="range" min="3" max="21" step="2" value="13"></label>
+        <p class="hint"><span lang="zh">窗口从这个大小逐步缩到 3×3，先定大局，再修细节。</span><span lang="en">The window shrinks from this size to 3×3: layout first, details later.</span></p>
+        <h3 style="margin-top:1.4rem"><span lang="zh">这块砖在猜什么</span><span lang="en">What this tile is guessing</span></h3>
+        <p class="hint" id="ask"><span lang="zh">指向成品的一块砖，这里会列出它眼中最可能的几个出处和概率。</span><span lang="en">Point at a tile of the result to list the sources it finds most likely, with probabilities.</span></p>
+        <ul class="votes" id="votes"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2><span lang="zh">公式只做一件事：<wbr>猜出处</span><span lang="en">The formula does one thing: guess the source</span></h2>
+    <div class="formula">
+      <math display="block"><mrow><msub><mi>M</mi><mi>t</mi></msub><mo>[</mo><mi>ϕ</mi><mo>]</mo><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo>
+      <mrow class="t1"><munder><mo>∑</mo><mrow><mi>φ</mi><mo>∈</mo><msub><mi>P</mi><mi>Ω</mi></msub><mo>(</mo><mi>𝒟</mi><mo>)</mo></mrow></munder></mrow>
+      <mrow class="t2"><mfrac><mrow><msqrt><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></msqrt><mi>φ</mi><mo>(</mo><mn>0</mn><mo>)</mo><mo>−</mo><mi>ϕ</mi><mo>(</mo><mi>x</mi><mo>)</mo></mrow><mrow><mn>1</mn><mo>−</mo><msub><mover><mi>α</mi><mo>¯</mo></mover><mi>t</mi></msub></mrow></mfrac></mrow>
+      <mrow class="t3"><msub><mi>W</mi><mi>t</mi></msub><mo>(</mo><mi>φ</mi><mo>|</mo><mi>ϕ</mi><mo>,</mo><mi>x</mi><mo>)</mo></mrow></mrow></math>
+    </div>
+    <div class="terms">
+      <div class="t1"><h3><span lang="zh">翻遍所有小块</span><span lang="en">Go through every patch</span></h3><p><span lang="zh">把每张训练图在每个位置切出 P×P 的小块，全部放进候选名单。60000 张 32×32 的图、P=3 时，名单上有 5400 万块。</span><span lang="en">Cut a P×P patch at every position of every training image and put them all on the list. For 60,000 images of 32×32 and P=3, the list has 54 million entries.</span></p></div>
+      <div class="t2"><h3><span lang="zh">朝它的中心走一步</span><span lang="en">Step toward its centre</span></h3><p><span lang="zh">假如出处就是这一块，像素该往哪边挪、挪多少。分母是当前噪声的方差，噪声越小，拉力越强。</span><span lang="en">If this patch were the source, which way should the pixel move, and how far? The denominator is the current noise variance: the less noise, the stronger the pull.</span></p></div>
+      <div class="t3"><h3><span lang="zh">按可信度加权</span><span lang="en">Weigh by belief</span></h3><p><span lang="zh">看着周围 P×P 的带噪画面，这一块有多大可能是真正的出处。它是一个高斯似然的 softmax。论文证明，去噪收敛时每个像素都等于某个训练小块的中心。</span><span lang="en">Given the noisy P×P neighbourhood, how likely is this patch to be the true source? It is a softmax over Gaussian likelihoods. The paper proves that at convergence every pixel equals the centre of some training patch.</span></p></div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="trace">
+  <div class="wrap">
+    <div class="lede">
+      <h2><span lang="zh">查一查真实的出处</span><span lang="en">Look up the real sources</span></h2>
+      <p><span lang="zh">这里换成完整的 Fashion-MNIST 和 CIFAR-10。左边是公式在每一步预测的成品，中间是训练好的 ResNet 在同一步的预测，两者从同一份噪声出发，互不通气。右边是你所指那块砖的出处。</span><span lang="en">Now with the full Fashion-MNIST and CIFAR-10 training sets. On the left, what the formula predicts at each step; in the middle, what a trained ResNet predicts at the same step. Both start from the same noise and never exchange anything. On the right, the source of the tile you point at.</span></p>
+    </div>
+    <div class="exhibit">
+      <div class="picks" id="tr-picks"></div>
+      <div class="trace">
+        <div><h3><span lang="zh">公式</span><span lang="en">Formula</span></h3><canvas id="tr-a" class="big" width="512" height="512" role="img" aria-label="formula"></canvas></div>
+        <div><h3><span lang="zh">训练好的网络</span><span lang="en">Trained network</span></h3><canvas id="tr-b" class="big" width="512" height="512" role="img" aria-label="network"></canvas></div>
+        <div><h3><span lang="zh">这块砖的出处</span><span lang="en">Source of this tile</span></h3><canvas id="tr-c" class="big" style="cursor:default" width="512" height="512" role="img" aria-label="source"></canvas><p class="hint" id="tr-src" style="margin-top:.7rem"></p></div>
+      </div>
+      <div class="time"><button class="btn" id="tr-play" type="button"><span lang="zh">播放</span><span lang="en">Play</span></button><input id="tr-step" type="range" min="0" max="19" value="19" aria-label="step"><span id="tr-t" class="num"></span></div>
+      <p class="hint" id="tr-k"></p>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="duel" style="padding-top:0">
+  <div class="wrap">
+    <div class="lede">
+      <h2><span lang="zh">没训练过的公式，<wbr>猜得有多准</span><span lang="en">How well does an untrained formula guess?</span></h2>
+      <p><span lang="zh">我用官方发布的权重和尺度重跑了论文的主实验。每个点是一份噪声：越靠上，公式和网络画得越像；越靠右，背诵机和网络越像。点几乎都在虚线上方，说明网络更像在拼贴，而不是背诵。指向任意一点看对应的图。</span><span lang="en">I re-ran the paper’s main experiment with the released weights and scales. Each dot is one noise seed: higher means formula and network agree more, further right means the memorising machine agrees more. Dots above the dashed line say the network is assembling rather than reciting. Point at a dot to see its images.</span></p>
+    </div>
+    <div class="row exhibit"><div class="seg" role="group" aria-label="dataset"><button type="button" data-set="fashion_resnet" aria-pressed="true">Fashion-MNIST</button><button type="button" data-set="cifar_resnet" aria-pressed="false">CIFAR-10</button><button type="button" data-set="mnist_resnet" aria-pressed="false">MNIST</button></div></div>
+    <div class="duel" style="margin-top:1.6rem">
+      <div class="chart" id="du-plot"></div>
+      <div>
+        <div class="trio">
+          <div><canvas id="du-a" width="256" height="256" role="img" aria-label="formula"></canvas><span><span lang="zh">公式</span><span lang="en">Formula</span><br>r = <b id="du-ra" class="num"></b></span></div>
+          <div><canvas id="du-b" width="256" height="256" role="img" aria-label="network"></canvas><span><span lang="zh">网络，噪声 </span><span lang="en">Network, seed </span><span id="du-i" class="num"></span></span></div>
+          <div><canvas id="du-c" width="256" height="256" role="img" aria-label="memoriser"></canvas><span><span lang="zh">背诵机</span><span lang="en">Memoriser</span><br>r = <b id="du-rc" class="num"></b></span></div>
+        </div>
+        <div class="scroll" id="du-table" style="margin-top:2rem"></div>
+      <p class="hint" style="margin-top:1rem"><span lang="zh">数字是 100 份噪声的中位数，网络采样 150 步。多数模型和论文相差不超过 0.01；CIFAR-10 UNet 低 0.04，MNIST 环形低 0.03，我没有找到原因。</span><span lang="en">Medians over 100 seeds, with 150 network steps. Most models land within 0.01 of the paper. CIFAR-10 UNet is 0.04 lower and circular MNIST 0.03 lower; I have not found out why.</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="night" id="beyond" style="padding-top:0">
+  <div class="wrap" id="findings"></div>
+</section>
+
+<section>
+  <div class="wrap lede">
+    <h2><span lang="zh">这套理论<wbr>还解释不了什么</span><span lang="en">What the theory does not explain yet</span></h2>
+    <ul class="plain">
+      <li><span lang="zh"><b>窗口大小不是推出来的。</b>每一步该看多大的范围，要拿训练好的网络来标定。公式给出的是“知道视野后会画什么”，还说不出视野为什么这样收缩。</span><span lang="en"><b>The window sizes are not derived.</b> How far to look at each step is calibrated against a trained network. The formula says what will be drawn given the field of view, not why the view shrinks as it does.</span></li>
+      <li><span lang="zh"><b>注意力机制在理论之外。</b>论文报告带自注意力的 UNet 与公式的吻合度降到 0.77。注意力能协调远处的砖，画出更完整的物体。这一项我没有复现。</span><span lang="en"><b>Attention is outside the theory.</b> The paper reports that agreement drops to 0.77 for a UNet with self-attention, which can coordinate distant tiles into more coherent objects. I did not reproduce this one.</span></li>
+      <li><span lang="zh"><b>只在 32×32 的小图上验证过。</b>我复现了 MNIST、Fashion-MNIST 和 CIFAR-10 共 8 个模型，每个 100 份噪声。CelebA 的两个模型没有做，因为官方没有说明人脸图的裁剪方式。</span><span lang="en"><b>It has only been tested on 32×32 images.</b> I reproduced eight models on MNIST, Fashion-MNIST and CIFAR-10 with 100 seeds each. The two CelebA models are missing because the release does not specify how the faces were cropped.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap lede">
+    <h2><span lang="zh">引用原论文</span><span lang="en">Cite the paper</span></h2>
+    <pre>@inproceedings{kamb2025analytic,
+  title     = {An analytic theory of creativity in
+               convolutional diffusion models},
+  author    = {Kamb, Mason and Ganguli, Surya},
+  booktitle = {Proceedings of the 42nd International
+               Conference on Machine Learning},
+  series    = {PMLR}, volume = {267},
+  pages     = {28795--28831}, year = {2025}
+}</pre>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <p><span lang="zh">这是课程作业，非论文作者制作。论文内容与官方代码（MIT 许可）归原作者所有；页面、交互引擎和补充实验为本作业新增，不属于原论文。</span><span lang="en">Coursework, not made by the paper’s authors. The paper and the official code (MIT licence) belong to them; the page, its engine and the additional experiments were added for this coursework and are not part of the paper.</span></p>
+  <p><span lang="zh">数据集：Fashion-MNIST、MNIST、CIFAR-10。字体：站酷小薇、Marcellus、Alegreya Sans、思源黑体，均以 SIL OFL 发布。</span><span lang="en">Datasets: Fashion-MNIST, MNIST, CIFAR-10. Fonts: ZCOOL XiaoWei, Marcellus, Alegreya Sans and Noto Sans SC, all under the SIL OFL.</span></p>
+</div></footer>
+<div id="tip" role="status"></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
