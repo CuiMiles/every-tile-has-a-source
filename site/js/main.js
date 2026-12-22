@@ -7,11 +7,14 @@ import { initFindings } from './findings.js';
 const $ = q => document.querySelector(q), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 
+/** Narrow screens: the free square between the link bar and the title, in px. */
+function gap() { const top = $('.bar').offsetHeight + 12, size = Math.max(90, Math.min($('#title').offsetTop - top - 14, innerWidth * .74)); return { size, y: top + size / 2 }; }
+const beside = () => innerWidth > 900 || innerWidth > innerHeight * 1.4;   // picture next to the title, not above it
 async function opening() {
   const id = 'fashion_resnet_42', hero = new Hero($('#gl'), await loadSample(id), await loadAtlas(id)), box = $('#hero');
   let t0 = null, visible = true, slow = 0, last = 0; const DUR = 11;
-  const frame = () => { const wide = innerWidth > 900; hero.shift = wide ? [.4, 0] : [0, .5]; hero.fill = wide ? .74 : Math.min(.34, .85 * innerWidth / innerHeight); hero.resize(); };
-  addEventListener('resize', frame); frame();
+  const frame = () => { const wide = beside(), small = innerWidth <= 900; const H = $('#stage').offsetHeight, g = gap(); hero.shift = wide ? (small ? [.55, -.04] : [.4, 0]) : [0, 1 - 2 * g.y / H]; hero.fill = wide ? (small ? .6 : .74) : g.size / H; hero.resize(); };
+  addEventListener('resize', frame); frame(); document.fonts.ready.then(frame);
   addEventListener('pointermove', e => { hero.pointer = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; }, { passive: true });
   $('#replay').onclick = () => { t0 = null; scrollTo({ top: 0, behavior: 'smooth' }); };
   new IntersectionObserver(([e]) => { const was = visible; visible = e.isIntersecting; if (visible && !was) { last = 0; requestAnimationFrame(tick); } }).observe(box);
@@ -29,7 +32,7 @@ async function opening() {
   }
   requestAnimationFrame(tick);
 }
-opening().catch(e => { console.warn(e); document.body.classList.add('nogl'); $('#hero').style.height = '100vh'; });
+opening().catch(e => { console.warn(e); document.body.classList.add('nogl'); $('#hero').style.height = '100vh'; const fit = () => { const g = gap(), s = $('#hero').style, on = !beside(); s.backgroundSize = on ? g.size + 'px' : ''; s.backgroundPosition = on ? `center ${g.y - g.size / 2}px` : ''; }; fit(); addEventListener('resize', fit); document.fonts.ready.then(fit); });
 
 initLab($('#workshop'));
 const lazy = (q, f) => new IntersectionObserver((es, o) => { if (es.some(e => e.isIntersecting)) { o.disconnect(); f(); } }, { rootMargin: '900px' }).observe($(q));

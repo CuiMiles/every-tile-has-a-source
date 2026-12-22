@@ -19,9 +19,9 @@ export function line(box, { x, series, yDomain, yTicks, xTitle, yTitle, xEvery =
   for (const q of series) {
     if (q.lo) g.append(s('path', { d: 'M' + q.hi.map((v, i) => `${X(i)},${Y(v)}`).join('L') + 'L' + q.lo.map((v, i) => `${X(i)},${Y(v)}`).reverse().join('L') + 'Z', fill: q.color, opacity: .16 }));
     g.append(s('path', { d: 'M' + q.y.map((v, i) => `${X(i)},${Y(v)}`).join('L'), fill: 'none', stroke: q.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
-    q.y.forEach((v, i) => g.append(s('circle', { cx: X(i), cy: Y(v), r: 4.5, fill: q.color, stroke: '#0a1238', 'stroke-width': 2 })));
+    q.y.forEach((v, i) => g.append(s('circle', { cx: X(i), cy: Y(v), r: 4.5, fill: q.color, stroke: '#f7f8fc', 'stroke-width': 2 })));
   }
-  const cross = s('line', { y1: m.t, y2: h - m.b, stroke: '#b9c4e6', 'stroke-width': 1, opacity: 0 }); g.append(cross);
+  const cross = s('line', { y1: m.t, y2: h - m.b, stroke: '#4b557b', 'stroke-width': 1, opacity: 0 }); g.append(cross);
   g.addEventListener('pointermove', e => { const b = g.getBoundingClientRect(), i = Math.max(0, Math.min(x.length - 1, Math.round(((e.clientX - b.left) / b.width * W - m.l) / (W - m.l - m.r) * (x.length - 1)))); cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('opacity', .7); showTip(e, `${xTitle}: ${x[i]}<br>` + series.map(q => `<i style="display:inline-block;width:.7em;height:.7em;background:${q.color}"></i> ${q.name}: <b class=num>${q.y[i].toFixed(digits)}</b>`).join('<br>')); });
   g.addEventListener('pointerleave', () => { cross.setAttribute('opacity', 0); hideTip(); });
   box.replaceChildren(...(series.length > 1 ? [legend(series)] : []), g, table([xTitle, ...series.map(q => q.name)], x.map((v, i) => [v, ...series.map(q => q.y[i].toFixed(digits))])));
@@ -34,11 +34,11 @@ export function scatter(box, { xs, ys, color, xTitle, yTitle, domain, ticks, lab
   const W = fit(box, 560), m = 52, X = v => m + (W - m - 12) * (v - domain[0]) / (domain[1] - domain[0]), Y = v => 34 + (W - m - 12) * (1 - (v - domain[0]) / (domain[1] - domain[0]));
   const g = s('svg', { viewBox: `0 0 ${W} ${W + 28}`, role: 'group', 'aria-label': `${yTitle} / ${xTitle}` });
   for (const t of ticks) g.append(s('line', { x1: X(domain[0]), x2: X(domain[1]), y1: Y(t), y2: Y(t), class: 'grid' }), s('line', { y1: Y(domain[0]), y2: Y(domain[1]), x1: X(t), x2: X(t), class: 'grid' }), s('text', { x: X(t), y: W - m + 46, 'text-anchor': 'middle' }, String(t)), s('text', { x: m - 9, y: Y(t) + 5, 'text-anchor': 'end' }, String(t)));
-  g.append(s('line', { x1: X(domain[0]), y1: Y(domain[0]), x2: X(domain[1]), y2: Y(domain[1]), stroke: '#b9c4e6', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
+  g.append(s('line', { x1: X(domain[0]), y1: Y(domain[0]), x2: X(domain[1]), y2: Y(domain[1]), stroke: '#4b557b', 'stroke-width': 1.5, 'stroke-dasharray': '6 4' }));
   g.append(s('text', { x: (W + m) / 2, y: W + 22, 'text-anchor': 'middle' }, xTitle), s('text', { x: 0, y: 14 }, yTitle));
-  const dots = xs.map((v, i) => { const c = s('circle', { cx: X(Math.max(domain[0], v)), cy: Y(Math.max(domain[0], ys[i])), r: 5.5, fill: color, stroke: '#0a1238', 'stroke-width': 2, style: 'cursor:pointer' }); g.append(c); return c; });
+  const dots = xs.map((v, i) => { const c = s('circle', { cx: X(Math.max(domain[0], v)), cy: Y(Math.max(domain[0], ys[i])), r: 5.5, fill: color, stroke: '#f7f8fc', 'stroke-width': 2, style: 'cursor:pointer' }); g.append(c); return c; });
   const near = e => { const b = g.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * W, y = (e.clientY - b.top) / b.width * W; let k = 0, d = 1e9; dots.forEach((c, i) => { const q = Math.hypot(+c.getAttribute('cx') - x, +c.getAttribute('cy') - y); if (q < d) { d = q; k = i; } }); return d < 40 ? k : -1; };
-  const sel = i => { dots.forEach((c, j) => { c.setAttribute('r', j === i ? 9 : 5.5); c.setAttribute('fill', j === i ? '#ffedbd' : color); }); g.append(dots[i]); pick(i); };
+  const sel = i => { dots.forEach((c, j) => { c.setAttribute('r', j === i ? 9 : 5.5); c.setAttribute('fill', j === i ? '#1d3f94' : color); }); g.append(dots[i]); pick(i); };
   g.addEventListener('pointermove', e => { const i = near(e); if (i >= 0) { sel(i); showTip(e, label(i)); } else hideTip(); }); g.addEventListener('pointerleave', hideTip);
   g.setAttribute('tabindex', 0); let cur = 0; const order = ys.map((v, i) => [v, i]).sort((a, b) => a[0] - b[0]).map(v => v[1]);
   g.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); cur = (cur + (e.key === 'ArrowRight' ? 1 : -1) + order.length) % order.length; sel(order[cur]); } });

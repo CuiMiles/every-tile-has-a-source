@@ -18,8 +18,8 @@ function dumbbell(box, { rows, marks, lo, ticks, digits = 3 }) {
   const W = fit(box, 640), lx = W < 480 ? 138 : 200, rh = 34, H = rows.length * rh + 44, X = v => lx + (W - lx - 16) * (v - lo) / (1 - lo), g = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': marks.map(m => m.name).join(', ') });
   for (const t of ticks) g.append(s('line', { x1: X(t), x2: X(t), y1: 6, y2: H - 34, class: 'grid' }), s('text', { x: X(t), y: H - 12, 'text-anchor': 'middle' }, String(t)));
   rows.forEach(([n, ...v], i) => { const y = i * rh + 24;
-    g.append(s('text', { x: 0, y: y + 5, class: 'lab-t' }, n), s('line', { x1: X(Math.min(...v)), x2: X(Math.max(...v)), y1: y, y2: y, stroke: '#33458c', 'stroke-width': 2 }));
-    marks.forEach((m, j) => g.append(m.bar ? s('path', { d: `M${X(v[j])},${y - 11}V${y + 11}`, stroke: m.color, 'stroke-width': 3 }) : s('circle', { cx: X(v[j]), cy: y, r: 6, fill: m.color, stroke: '#0a1238', 'stroke-width': 1.5 })));
+    g.append(s('text', { x: 0, y: y + 5, class: 'lab-t' }, n), s('line', { x1: X(Math.min(...v)), x2: X(Math.max(...v)), y1: y, y2: y, stroke: '#9fafd6', 'stroke-width': 2 }));
+    marks.forEach((m, j) => g.append(m.bar ? s('path', { d: `M${X(v[j])},${y - 11}V${y + 11}`, stroke: m.color, 'stroke-width': 3 }) : s('circle', { cx: X(v[j]), cy: y, r: 6, fill: m.color, stroke: '#f7f8fc', 'stroke-width': 1.5 })));
     const r = s('rect', { x: 0, y: y - rh / 2, width: W, height: rh, fill: 'transparent' }); r.onpointermove = e => showTip(e, `${n}<br>` + marks.map((m, j) => `${m.name}: <b>${v[j].toFixed(m.bar ? 2 : digits)}</b>`).join('<br>')); r.onpointerleave = hideTip; g.append(r); });
   box.replaceChildren(legend(marks), g, table(['Model', ...marks.map(m => m.name)], rows.map(([n, ...v]) => [n, ...v.map((x, j) => x.toFixed(marks[j].bar ? 2 : digits))])));
 }

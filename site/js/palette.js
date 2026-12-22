@@ -1,5 +1,5 @@
 // Lapis to gold leaf: grey values become smalti, the coloured glass of Byzantine mosaics.
-export const STOPS = [[0, 0x0a1238], [.16, 0x142a66], [.36, 0x23539a], [.52, 0x4b8792], [.66, 0xa9954f], [.8, 0xdda23a], [1, 0xffedbd]];
+export const STOPS = [[0, 0x1f449c], [.16, 0x2a5cb4], [.36, 0x3f82c8], [.52, 0x62a5b2], [.66, 0xbfac68], [.8, 0xe9b046], [1, 0xfff1c9]];
 const rgb = h => [h >> 16 & 255, h >> 8 & 255, h & 255];
 export const LUT = (() => {
   const l = new Uint8Array(256 * 3);

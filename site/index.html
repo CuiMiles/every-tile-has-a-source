@@ -9,27 +9,33 @@
 <meta property="og:title" content="Every tile has a source">
 <meta property="og:description" content="An unofficial, interactive companion to Kamb & Ganguli, ICML 2025.">
 <meta property="og:image" content="https://cuimiles.github.io/every-tile-has-a-source/media/poster.jpg">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path fill='%230a1238' d='M0 0h9v9H0z'/><path fill='%23dda23a' d='M1 1h3v3H1zM5 5h3v3H5z'/><path fill='%2323539a' d='M5 1h3v3H5zM1 5h3v3H1z'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 9'><path fill='%231d3f94' d='M0 0h9v9H0z'/><path fill='%23dda23a' d='M1 1h3v3H1zM5 5h3v3H5z'/><path fill='%234f86c6' d='M5 1h3v3H5zM1 5h3v3H1z'/></svg>">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<div class="bar">
+  <a href="#hero" class="who">Unofficial page<span>, made as coursework</span></a>
+  <nav aria-label="Paper and code">
+    <a href="https://arxiv.org/abs/2412.20292">Paper</a>
+    <a href="https://github.com/Kambm/convolutional_diffusion">Official code</a>
+    <a href="https://github.com/CuiMiles/every-tile-has-a-source">My code</a>
+    <a href="#cite" class="cite">Cite</a>
+  </nav>
+</div>
 
 <header id="hero">
   <div id="stage">
     <canvas id="gl" aria-hidden="true"></canvas>
-    <div class="bar">
-      <span>Unofficial page, made as coursework, not affiliated with the authors</span>
-    </div>
     <div class="title" id="title">
       <h1>Every tile has a source</h1>
       <p><span class="paper">An analytic theory of creativity in convolutional diffusion models</span><br>Mason Kamb, Surya Ganguli. ICML 2025</p>
       <p>How does a diffusion model draw something it has never seen? This paper answers with a formula that needs no training: cut the training images into patches and set them anew.</p>
-      <nav class="links">
+      <div class="links">
         <a href="https://arxiv.org/abs/2412.20292">Read the paper</a>
-        <a href="https://proceedings.mlr.press/v267/kamb25a.html">PMLR</a>
-        <a href="https://github.com/Kambm/convolutional_diffusion">Official code</a>
+        <a class="pm" href="https://proceedings.mlr.press/v267/kamb25a.html">PMLR</a>
+        <a class="oc" href="https://github.com/Kambm/convolutional_diffusion">Official code</a>
         <a href="#workshop">Make your own</a>
-      </nav>
+      </div>
     </div>
     <div class="clock" id="clock"><div id="clock-t" class="num"></div><button id="replay" type="button">Replay from noise</button></div>
     <div class="say" id="say1"><h2>Take the boot apart</h2><p>It is made of 1,024 tiles. Each one is flying back to where it came from.</p></div>
@@ -52,7 +58,7 @@
   </div>
 </section>
 
-<section class="night" id="workshop">
+<section class="tint" id="workshop">
   <div class="wrap">
     <div class="lede">
       <h2>The workshop</h2>
@@ -112,7 +118,7 @@
   </div>
 </section>
 
-<section class="night" id="trace">
+<section class="tint" id="trace">
   <div class="wrap">
     <div class="lede">
       <h2>Look up the real sources</h2>
@@ -131,7 +137,7 @@
   </div>
 </section>
 
-<section class="night" id="duel" style="padding-top:0">
+<section id="duel">
   <div class="wrap">
     <div class="lede">
       <h2>How well does an untrained formula guess?</h2>
@@ -153,11 +159,11 @@
   </div>
 </section>
 
-<section class="night" id="beyond" style="padding-top:0">
+<section id="beyond" style="padding-top:0">
   <div class="wrap" id="findings"></div>
 </section>
 
-<section>
+<section class="tint">
   <div class="wrap lede">
     <h2>What the theory does not explain yet</h2>
     <ul class="plain">
@@ -168,7 +174,7 @@
   </div>
 </section>
 
-<section style="padding-top:0">
+<section id="cite">
   <div class="wrap lede">
     <h2>Cite the paper</h2>
     <pre>@inproceedings{kamb2025analytic,

@@ -10,7 +10,7 @@ export function build(root, stats, { line, dumbbell, models, strip, med, el, SER
     'The paper measures agreement with r². In my runs, the printed numbers match Pearson’s r, not its square.',
     'The official <code>eval_script.py</code> agrees: it subtracts the mean, normalises both images and takes their dot product. That is r, yet the axis is labelled r².',
     `The conclusion stands, and the formula still beats the memoriser by a wide margin. But 0.95 should not be read as 95% of variance explained; for the CIFAR-10 ResNet it is ${f(cr.els_net150.r2 * 100, 0)}%. This page always says r.`
-  ], b => dumbbell(b, { rows: ms.map(([n, d]) => [n, d.els_net150.r2, d.els_net150.r, d.paper[0][0]]), marks: [{ name: 'My r²', color: SERIES[1] }, { name: 'My r', color: SERIES[0] }, { name: 'The paper’s “r²”', color: '#fff', bar: true }], lo: .5, ticks: [.5, .6, .7, .8, .9, 1] }));
+  ], b => dumbbell(b, { rows: ms.map(([n, d]) => [n, d.els_net150.r2, d.els_net150.r, d.paper[0][0]]), marks: [{ name: 'My r²', color: SERIES[1] }, { name: 'My r', color: SERIES[0] }, { name: 'The paper’s “r²”', color: '#18224a', bar: true }], lo: .5, ticks: [.5, .6, .7, .8, .9, 1] }));
 
   const lo = X.locality_fashion_resnet;
   if (lo) {
